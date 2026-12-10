@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Approov OkHttp Shapes</string>
+    <string name="app_name">Shapes</string>
 
     <!-- Screen copy from the shared Shapes app spec -->
     <string name="title">Shapes</string>
