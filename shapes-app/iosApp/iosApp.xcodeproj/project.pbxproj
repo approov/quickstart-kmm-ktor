@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8C2BA3339C740B54D40F174B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 732FDCFDE19A95547F133F30 /* SceneDelegate.swift */; };
 		4F0F111000B5D4B0661DBA91 /* ShapesResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7042C47DE319BC88F0AAE091 /* ShapesResult.swift */; };
 		4CA6FE0E05E124974B6645F3 /* ShapesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E82C2795B8635DEC7F30C6 /* ShapesView.swift */; };
 		8898A5A530411E5192FB37D3 /* ResultCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69476D480A3BA4E851E74AB1 /* ResultCardView.swift */; };
@@ -35,6 +36,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		732FDCFDE19A95547F133F30 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7042C47DE319BC88F0AAE091 /* ShapesResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapesResult.swift; sourceTree = "<group>"; };
 		08E82C2795B8635DEC7F30C6 /* ShapesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapesView.swift; sourceTree = "<group>"; };
 		69476D480A3BA4E851E74AB1 /* ResultCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCardView.swift; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 		7555FF7D242A565900829871 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
+				732FDCFDE19A95547F133F30 /* SceneDelegate.swift */,
 				7042C47DE319BC88F0AAE091 /* ShapesResult.swift */,
 				08E82C2795B8635DEC7F30C6 /* ShapesView.swift */,
 				69476D480A3BA4E851E74AB1 /* ResultCardView.swift */,
@@ -208,6 +211,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8C2BA3339C740B54D40F174B /* SceneDelegate.swift in Sources */,
 				4F0F111000B5D4B0661DBA91 /* ShapesResult.swift in Sources */,
 				4CA6FE0E05E124974B6645F3 /* ShapesView.swift in Sources */,
 				8898A5A530411E5192FB37D3 /* ResultCardView.swift in Sources */,
