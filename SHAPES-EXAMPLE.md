@@ -5,11 +5,11 @@ This quickstart is written specifically for Android and iOS apps that are implem
 ## WHAT YOU WILL NEED
 * Access to a trial or paid Approov account
 * The `approov` command line tool [installed](https://approov.io/docs/latest/approov-installation/) with access to your account
-* [Android Studio](https://developer.android.com/studio) installed (version Hedgehog 2023.1.1 is used in this guide) if you will build the Android app. Note that the `ANDROID_HOME` value must be properly defined to allow building.
-* An installation of Java 11 to support the Gradle plugins used. Note that if this is not globally available then follow the instructions when first trying to build the project to change `JAVA_HOME` or edit `Settings -> Build, Execution, Deployment -> Build Tools -> Gradle` and change the use of the `Gradle JDK` to be a specific version rather than from the `gradle-wrapper.properties` file.
+* [Android Studio](https://developer.android.com/studio) installed if you will build the Android app: Narwhal 3 Feature Drop 2025.1.3 or later, which the project's Android Gradle plugin 8.13.0 needs. Note that the `ANDROID_HOME` value must be properly defined to allow building.
+* An installation of Java 17 or later (Java 21 is used in this guide) to run Gradle 8.13. Note that if this is not globally available then follow the instructions when first trying to build the project to change `JAVA_HOME` or edit `Settings -> Build, Execution, Deployment -> Build Tools -> Gradle` and change the use of the `Gradle JDK` to be a specific version rather than from the `gradle-wrapper.properties` file.
 * The [`Kotlin Multiplatform Mobile Plugin`](https://kotlinlang.org/docs/multiplatform-mobile-plugin-releases.html) installed in Android Studio (version 0.8.1 was used in this guide). Amongst other things, this allows iOS apps to be launched directly from Android Studio.
-* [Xcode](https://developer.apple.com/xcode/) installed (version 15.1 is used in this guide) to build iOS version of application
-* [Cocoapods](https://cocoapods.org) installed to support iOS building (1.12.1 is used in this guide)
+* [Xcode](https://developer.apple.com/xcode/) installed (version 27.2 is used in this guide) to build iOS version of application
+* [Cocoapods](https://cocoapods.org) installed to support iOS building (1.16.2 is used in this guide)
 * An iOS device or simulator if you are using the iOS platform
 * An Android device or emulator if you are using the Android platform
 * The content of this repo
@@ -18,27 +18,39 @@ This quickstart is written specifically for Android and iOS apps that are implem
 
 Open the folder `shapes-app` folder using `File->Open` in Android Studio. Select the `androidApp` in the `Run/Debug` configuration and then press `Run`. This should launch the app on an Android device or simulator.
 
-You will see two buttons:
+You will see the Shapes app:
 
 <p>
     <img src="readme-images/app-startup.png" width="256" title="Shapes App Startup">
 </p>
 
-Click on the `Hello` button and you should see this:
+The protection meter at the top shows which checks the shapes endpoint makes. It follows `SHAPES_URL` in `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt`, so it changes as you work through this guide.
+
+Tap `Say hello` and you should see this:
 
 <p>
     <img src="readme-images/hello-okay.png" width="256" title="Hello Okay">
 </p>
 
-This checks the connectivity by connecting to the endpoint `https://shapes.approov.io/v1/hello`. Now press the `Shape` button and you will see this (or a different shape):
+This checks the connection by calling `https://shapes.approov.io/hello`. Now tap `Get shape` and you will see this (or a different shape):
 
 <p>
     <img src="readme-images/shapes-good.png" width="256" title="Shapes Good">
 </p>
 
-This contacts `https://shapes.approov.io/v1/shapes` to get the name of a random shape. This endpoint is protected with an API key that is built into the code, and therefore can be easily extracted from the app.
+This calls `https://shapes.approov.io/v1/shapes` to get the name of a random shape. This endpoint is protected with an API key that is built into the code, and therefore can be easily extracted from the app.
 
-You can run on iOS either by selecting `iosApp` in the Android Studio top menu bar and running (if you have the `KMM` plugin installd in Android Studio) or by opening the `.xcproject` in Xcode and running from there. You will see a very similar app screen layout in the iOS version.
+When a request fails, the card under the shape says why and what to check. Every result is also logged as one line such as `Shapes GET /v3/shapes 400 token_missing <request ID>`: in `logcat` under the `Shapes` tag on Android, and in the Xcode console on iOS. Include that line when you contact Approov support.
+
+Every request also sends the header `X-Approov-Quickstart`, with the value `quickstart-kmm-ktor/android` or `quickstart-kmm-ktor/ios`, so the Shapes API can count how many developers reach each step of this quickstart.
+
+You can run on iOS either by selecting `iosApp` in the Android Studio top menu bar and running (if you have the `KMM` plugin installed in Android Studio) or by opening `iosApp/iosApp.xcodeproj` in Xcode and running from there. The iOS app shows the same screen:
+
+<p>
+    <img src="readme-images/ios-shapes-good.png" width="256" title="iOS Shapes Good">
+</p>
+
+The requests, the timeout and the result card are in the shared code: `ApplicationApi.kt`, `ShapesRequest.kt`, `Outcome.kt` and `Protection.kt` in `shared/src/commonMain/kotlin/io/approov/shapes`. Each app draws the screen in its own UI toolkit: `ShapesScreen.kt` and `ShapesViews.kt` on Android, `ShapesView.swift` and the files next to it on iOS. You do not need to change any of them to add Approov.
 
 The subsequent steps of this guide show you how to provide better protection, either using an Approov Token or by migrating the API key to become an Approov managed secret.
 
@@ -69,11 +81,21 @@ target 'iosApp' do
     pod 'approov-service-nsurlsession', :git => 'https://github.com/approov/approov-service-nsurlsession.git', :tag => '3.7.0'
     pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
 end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end
 ```
 
 The pods come from GitHub: the CocoaPods trunk does not have version 3.7.0 of either pod.
 
 This includes an open source Approov specialized version of `NSURLSession` and also the closed source [Approov SDK](https://github.com/approov/approov-ios-sdk).
+
+Xcode 27 builds only for iOS 15 and later, and the pods ask for older versions. The `post_install` step raises them to iOS 15.
 
 After creating or updating your `Podfile`, change the directory to `iosApp` in your project and type:
 
@@ -97,11 +119,21 @@ Note that any Approov tokens for this domain will be automatically signed with t
 
 ## MODIFY THE SHARED CODE TO USE APPROOV
 
-Shared code, both platform agnostic and specific, needs to be modified to use Approov. Firstly, open `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt` and make the commenting changes indicated for the `SHAPES_API_KEY` for Approov usage.
+Shared code, both platform agnostic and specific, needs to be modified to use Approov. Firstly, open `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt`. Comment out the `SHAPES_URL` line for `v1` and uncomment the one for `v3`, the endpoint that checks Approov tokens as well as the API key:
+
+```kotlin
+    //*** COMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
+    //private val SHAPES_URL = "https://shapes.approov.io/v1/shapes/"
+
+    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
+    private val SHAPES_URL = "https://shapes.approov.io/v3/shapes/"
+```
+
+The protection meter now shows both the API key and Approov checks.
 
 For Android, open `shared/src/androidMain/kotlin/io/approov/shapes/CustomHttpClient.kt` and uncomment the line for the `import` and line to set the `preconfigured` engine.
 
-For iOS, open `shared/src/androidMain/kotlin/io/approov/shapes/CustomHttpClient.kt` and uncomment the lines for the `import` statements, and lines to call the `setPreconfiguredSession` and the lines associated with the `companion object`.
+For iOS, open `shared/src/iosMain/kotlin/io/approov/shapes/CustomHttpClient.kt` and uncomment the lines for the `import` statements, the lines that call `usePreconfiguredSession` and the lines of the `companion object`.
 
 ## MODIFY THE APP TO USE APPROOV
 
@@ -113,7 +145,7 @@ In the file `androidApp/src/main/java/io/approov/shapes/android/MainActivity.kt`
 
 ## iOS
 
-In the file `iosApp/iosApp/ContentView.swift` uncomment the line that imports `approov_service_nsurlsession` and also the the lines that call `ApproovService.initialize` (filling in your actual configuration string) and subsequent lins that setup the session.
+In the file `iosApp/iosApp/ContentView.swift` uncomment the line that imports `approov_service_nsurlsession` and also the lines that call `ApproovService.initialize` (filling in your actual configuration string) and the lines after it that set up the session.
 
 ### ADD YOUR SIGNING CERTIFICATE TO APPROOV
 You should add the signing certificate used to sign apps so that Approov can recognize your app as being official.
@@ -152,10 +184,10 @@ If it is not possible to download the correct certificate from the portal then i
 
 ## SHAPES APP WITH APPROOV API PROTECTION
 
-Run the app again either from Android Studio (either Android or iOS) or run the iOS app from Xcode. Now press the `Shape` button. You should now see this (or another shape):
+Run the app again either from Android Studio (either Android or iOS) or run the iOS app from Xcode. Now tap `Get shape`. You should now see this (or another shape), with the API key and Approov segments of the protection meter filled:
 
 <p>
-    <img src="readme-images/shapes-good.png" width="256" title="Shapes Good">
+    <img src="readme-images/shapes-approoved.png" width="256" title="Shapes Approoved">
 </p>
 
 This means that the app is obtaining a validly signed Approov token to present to the shapes endpoint.
@@ -163,6 +195,14 @@ This means that the app is obtaining a validly signed Approov token to present t
 > **NOTE:** Running the app on an Android emulator or iOS simulator will not provide valid Approov tokens. You will need to ensure it always passes on your the device (see below).
 
 ## WHAT IF I DON'T GET SHAPES
+
+If you don't get a valid shape, the card under the stage says why the request was rejected and what to check. For example, this is a request that reached the v3 endpoint without an Approov token:
+
+<p>
+    <img src="readme-images/shapes-token-missing.png" width="256" title="Shapes Token Missing">
+</p>
+
+Tap the copy button to copy the request ID, and include it if you contact Approov support. If Approov stopped the request before it was sent, the card says "Not sent" and shows the reason, such as a rejection with its ARC, or a failed pinning check when a proxy intercepts the traffic.
 
 If you don't get a valid shape then there are some things you can try. Remember this may be because the device you are using has some characteristics that cause rejection for the currently set [Security Policy](https://approov.io/docs/latest/approov-usage-documentation/#security-policies) on your account:
 
@@ -173,19 +213,76 @@ If you don't get a valid shape then there are some things you can try. Remember 
 * You can use a debugger or emulator/simulator and get valid Approov tokens on a specific device by ensuring you are [forcing a device ID to pass](https://approov.io/docs/latest/approov-usage-documentation/#forcing-a-device-id-to-pass). As a shortcut, you can use the `latest` as discussed so that the `device ID` doesn't need to be extracted from the logs or an Approov token.
 * Also, you can use a debugger or Android emulator and get valid Approov tokens on any device if you [mark the signing certificate as being for development](https://approov.io/docs/latest/approov-usage-documentation/#development-app-signing-certificates).
 
+## SHAPES APP WITH INSTALLATION MESSAGE SIGNING
+
+This section shows how to add message signing as an additional layer of protection in addition to an Approov token.
+
+The v5 endpoint checks the installation message signature only. If your app also sends an account message signature, the endpoint accepts it but does not check it. Account signatures use a secret that is private to your Approov account, and the Shapes server is shared by every account. A request that carries only an account signature is rejected.
+
+1. In `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt`, comment out the `v3` `SHAPES_URL` line and uncomment the `v5` one. The v5 endpoint checks a message signature as well as the Approov token.
+
+```kotlin
+    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION WITH INSTALLATION MESSAGE SIGNING
+    private val SHAPES_URL = "https://shapes.approov.io/v5/shapes/"
+```
+
+2. Install a service mutator that signs each request. It must come after `ApproovService.initialize`.
+
+On Android, uncomment the `ApproovDefaultMessageSigning` import and the `setServiceMutator` lines in `androidApp/src/main/java/io/approov/shapes/android/MainActivity.kt`:
+
+```kotlin
+import io.approov.service.okhttp.ApproovDefaultMessageSigning
+...
+        ApproovService.setServiceMutator(
+            ApproovDefaultMessageSigning().setDefaultFactory(
+                ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()
+            )
+        )
+```
+
+On iOS, uncomment the `setServiceMutator` lines in `iosApp/iosApp/ContentView.swift`:
+
+```swift
+        ApproovService.setServiceMutator(
+            ApproovDefaultMessageSigning().setDefaultFactory(
+                ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()))
+```
+
+3. Configure Approov to add the public message signing key to the Approov token. The v5 endpoint uses this key to check the signature.
+
+```
+approov policy -setInstallPubKey on
+```
+
+4. Build and run the app again and tap `Get shape`. You should see a shape, and all three segments of the protection meter filled: API key, Approov and Signature.
+
+<p>
+    <img src="readme-images/shapes-signed.png" width="256" title="Shapes Signed">
+</p>
+
+This indicates that in addition to the app obtaining a validly signed Approov token, the message also has a valid signature. The v5 endpoint reports which signature it checked, and the meter fills the Signature segment only when the endpoint says the install signature was valid. If the token carries the install key but the request is not signed, the endpoint answers `signature_missing`, and the card says how to fix it.
+
 ## SHAPES APP WITH SECRETS PROTECTION
 
 This section provides an illustration of an alternative option for Approov protection if you are not able to modify the backend to add an Approov Token check.
 
-Firstly, revert any previous change to `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt` for `SHAPES_URL` so that it uses `https://shapes.approov.io/v1/shapes/`, which simply checks for an API key.
+Firstly, revert any previous change to `shared/src/commonMain/kotlin/io/approov/shapes/ApplicationApi.kt` for `SHAPES_URL` so that it uses `https://shapes.approov.io/v1/shapes/`, which simply checks for an API key. If you added message signing, comment out the `setServiceMutator` lines again.
 
-Secondly, the `SHAPES_API_KEY` should also be changed to `shapes_api_key_placeholder` by commenting/uncommenting the relevant lines, effectively removing the actual API key out of the code.
+Secondly, the `SHAPES_API_KEY` should also be changed to `shapes_api_key_placeholder` by commenting/uncommenting the relevant lines, effectively removing the actual API key out of the code:
+
+```kotlin
+    //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
+    //private val SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm"
+
+    //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
+    private val SHAPES_API_KEY = "shapes_api_key_placeholder"
+```
 
 We need to inform Approov that it needs to substitute the placeholder value for the real API key on the `api-key` header. This is done separately for each platform:
 
-For Android, in the file `androidApp/src/main/java/io/approov/shapes/android/MainActivity.kt` uncomment the line that calls `Approov.addSubstitutionHeader`.
+For Android, in the file `androidApp/src/main/java/io/approov/shapes/android/MainActivity.kt` uncomment the line that calls `ApproovService.addSubstitutionHeader`.
 
-For iOS, in the file `iosApp/iosApp/ContentView.swift` uncomment the line that calls `Approov.addSubstitutionHeader`.
+For iOS, in the file `iosApp/iosApp/ContentView.swift` uncomment the line that calls `ApproovService.addSubstitutionHeader`.
 
 You must inform Approov that it should map `shapes_api_key_placeholder` to `yXClypapWNHIifHUWmBIyPFAm` (the actual API key) in requests as follows:
 
@@ -195,7 +292,7 @@ approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapW
 
 > Note that this command requires an [admin role](https://approov.io/docs/latest/approov-usage-documentation/#account-access-roles).
 
-Run the app again and press the `Shape` button. You should now see this (or another shape):
+Run the app again and tap `Get shape`. You should now see this (or another shape):
 
 <p>
     <img src="readme-images/shapes-good.png" width="256" title="Shapes Good">

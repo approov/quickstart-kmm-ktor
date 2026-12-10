@@ -44,9 +44,17 @@ target 'iosApp' do
     pod 'approov-service-nsurlsession', :git => 'https://github.com/approov/approov-service-nsurlsession.git', :tag => '3.7.0'
     pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
 end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end
 ```
 
-The pods come from GitHub: the CocoaPods trunk does not have version 3.7.0 of either pod.
+The pods come from GitHub: the CocoaPods trunk does not have version 3.7.0 of either pod. Xcode 27 builds only for iOS 15 and later, so the `post_install` step raises the pods to iOS 15.
 
 This includes an open source Approov specialized version of `NSURLSession` and also the closed source [Approov SDK](https://github.com/approov/approov-ios-sdk).
 
@@ -77,7 +85,6 @@ The you must modify this to use an `HttpClient` that is constructed in the platf
 interface CustomHttpClient {
     fun getClient(): HttpClient
 }
-@SharedImmutable
 internal expect val ApplicationHttpClient: CustomHttpClient
 ```
 

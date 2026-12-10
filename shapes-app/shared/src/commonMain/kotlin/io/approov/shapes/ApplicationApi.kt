@@ -45,7 +45,7 @@ class ApplicationApi : ShapesApi {
     //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
     private val SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm"
 
-    //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
+    //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
     //private val SHAPES_API_KEY = "shapes_api_key_placeholder"
 
     private val client by lazy { ApplicationHttpClient.getClient() }
