@@ -32,11 +32,14 @@ interface CustomHttpClient {
 }
 internal expect val ApplicationHttpClient: CustomHttpClient
 
+// Tells the Shapes API which quickstart sent the request: quickstart-kmm-ktor/android or quickstart-kmm-ktor/ios
+internal expect val QUICKSTART_ID: String
+
 @Serializable
 data class ShapeResponse(val shape: String?)
 
 class ApplicationApi {
-    private val HELLO_URL = "https://shapes.approov.io/v1/hello/"
+    private val HELLO_URL = "https://shapes.approov.io/hello"
 
     //*** COMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
     private val SHAPES_URL = "https://shapes.approov.io/v1/shapes/"
@@ -57,6 +60,10 @@ class ApplicationApi {
             try {
                 val response: HttpResponse = client.get {
                     url(HELLO_URL)
+                    headers {
+                        set("Api-Key", SHAPES_API_KEY)
+                        set("X-Approov-Quickstart", QUICKSTART_ID)
+                    }
                 }
                 if (response.status.value in 200..299) {
                     callback("success")
@@ -77,6 +84,7 @@ class ApplicationApi {
                     url(SHAPES_URL)
                     headers {
                         set("Api-Key", SHAPES_API_KEY)
+                        set("X-Approov-Quickstart", QUICKSTART_ID)
                     }
                 }
                 if (response.status.value in 200..299) {
