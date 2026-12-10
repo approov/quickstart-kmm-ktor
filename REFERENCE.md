@@ -64,23 +64,6 @@ Sets the `OkHttpClient.Builder` to be used for constructing the Approov `OkHttpC
 void setOkHttpClientBuilder(OkHttpClient.Builder builder)
 ```
 
-## SetProceedOnNetworkFail
-Indicates that the network interceptor should proceed anyway if it is not possible to obtain an Approov token due to a networking failure. If this is called then the backend API can receive calls without the expected Approov token header being added, or without header/query parameter substitutions being made. This should only ever be used if there is some particular reason, perhaps due to local network conditions, that you believe that traffic to the Approov cloud service will be particularly problematic.
-
-On Android:
-
-```kotlin
-void setProceedOnNetworkFail(Boolean proceed)
-```
-
-On iOS:
-
-```Swift
-public static func setProceedOnNetworkFailure(_ proceed: Bool)
-```
-
-Note that this should be used with *CAUTION* because it may allow a connection to be established before any dynamic pins have been received via Approov, thus potentially opening the channel to a MitM.
-
 ## SetDevKey
 [Sets a development key](https://approov.io/docs/latest/approov-usage-documentation/#using-a-development-key) in order to force an app to be passed. This can be used if the app has to be resigned in a test environment and would thus fail attestation otherwise.
 
@@ -96,20 +79,19 @@ On iOS:
 public static func setDevKey(_ devKey: String)
 ```
 
-## SetApproovHeader
+## SetTokenHeader
 Sets the header that the Approov token is added on, as well as an optional prefix String (such as "`Bearer `"). Pass in an empty string if you do not wish to have a prefix. By default the token is provided on `Approov-Token` with no prefix.
 
 On Android:
 
 ```kotlin
-void setApproovHeader(String header, String? prefix)
+void setTokenHeader(String header, String? prefix)
 ```
 
-On iOS there are two independent methods to set the header and an optional prefix:
+On iOS:
 
 ```Swift
-public static func setApproovTokenHeader(_ newHeader: String)
-public static func setApproovTokenPrefix(_ newHeaderPrefix: String)
+public static func setTokenHeader(_ header: String, prefix: String?)
 ```
 
 ## SetBindingHeader
@@ -217,21 +199,6 @@ On iOS:
 
 ```Swift
 public static func removeExclusionURLReg(_ urlRegex: String)
-```
-
-## Prefetch
-Performs a background fetch to lower the effective latency of a subsequent token fetch or secure string fetch by starting the operation earlier so the subsequent fetch may be able to use cached data.
-
-On Android:
-
-```kotlin
-void prefetch()
-```
-
-On iOS:
-
-```Swift
-public static func prefetch()
 ```
 
 ## Precheck

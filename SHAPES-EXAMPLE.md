@@ -65,10 +65,13 @@ The Approov integration is available via [`CocoaPods`](https://cocoapods.org/). 
 ```
 target 'iosApp' do
     use_frameworks!
-    platform :ios, '12.0'
-    pod 'approov-service-nsurlsession', '3.5.3'
+    platform :ios, '15.0'
+    pod 'approov-service-nsurlsession', :git => 'https://github.com/approov/approov-service-nsurlsession.git', :tag => '3.7.0'
+    pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
 end
 ```
+
+The pods come from GitHub: the CocoaPods trunk does not have version 3.7.0 of either pod.
 
 This includes an open source Approov specialized version of `NSURLSession` and also the closed source [Approov SDK](https://github.com/approov/approov-ios-sdk).
 

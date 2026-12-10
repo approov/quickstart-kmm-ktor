@@ -43,5 +43,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
-    //implementation("io.approov:service.okhttp:3.5.8")
+    //implementation("io.approov:service.okhttp:3.7.2")
 }

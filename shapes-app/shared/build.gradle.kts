@@ -38,7 +38,7 @@ kotlin {
             implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
 
             // UNCOMMENT TO USE APPROOV
-            //implementation("io.approov:service.okhttp:3.5.8")
+            //implementation("io.approov:service.okhttp:3.7.2")
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:$ktorVersion")

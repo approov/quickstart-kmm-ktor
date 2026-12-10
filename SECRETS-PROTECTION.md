@@ -118,7 +118,7 @@ do {
 > **IMPORTANT:** The secrets obtained should only ever be communicated externally from the app over channels using the Approov networking stack and which have been added as protected API domains. If not then it is possible for them to be intercepted by a Man-in-the-Middle (MitM) attack.
 
 ## HANDLING REJECTIONS
-If the app is not recognized as being valid by Approov then an exception is thrown on the network request and the API call is not completed. The secret value will never be communicated to the app in this case.
+If the app is not recognized as being valid by Approov then the secret value is never communicated to the app. From service layer 3.7.0 the request is still sent, with the status name in place of the placeholder, for example `Api-Key: REJECTED`. Your backend should treat such a value as invalid.
 
 If you wish to provide more specific information about the cause of the rejection then you must use the [precheck](#prechecking) capability that can provide more detailed information in the error returned to the failure function. Note that since this code needs to be implemented in the platform specific app rather than the shared code, you will likely need to implement this as an exceptional case to handle situations where the attestation is failing.
 
@@ -192,17 +192,6 @@ This causes the `Bearer` prefix to be stripped before doing the lookup for the s
 In addition to secret values defined in the Approov cloud, it is also possible to get and set secure string values independently for each app instance. These are never communicated to the Approov cloud service, but are encrypted at rest using keys which can only be retrieved by passing apps. You can use this feature to protect user authorization tokens issued to individual apps or other sensitive customer data, for instance.
 
 App instance secure strings can be set and retrived using the [secret fetching code](#obtaining-the-secret-explicitly). You can define a new value for a given secret name by passing a value in the second parameter of `fetchSecureString`, rather than `null`. An empty string may be used to delete the secure string completely.
-
-### Prefetching
-If you wish to reduce the latency associated with fetching the first Approov token, then make this call just after initializing the `ApproovService` in the app:
-
-```
-ApproovService.prefetch()
-```
-
-This initiates the process of fetching an Approov token in the background as soon as Approov is initialized, so that a cached token is available immediately when subsequently needed.
-
-Note that there is no point in performing a prefetch if you are using token binding and the binding value is changed.
 
 ### Prechecking
 You may wish to do an early check in your app to present a warning to the user if it is not going to be able to access secrets because it fails the attestation process. You should make the check immediately after initializing the `ApproovService` in the app to determine if execution should proceed or not.
