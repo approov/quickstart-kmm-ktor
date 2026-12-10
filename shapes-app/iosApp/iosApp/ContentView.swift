@@ -40,44 +40,38 @@ class ViewController: UIViewController {
         //ApproovService.addSubstitutionHeader("Api-Key", requiredPrefix: nil)
     }
 
+    // the one request in flight; while it runs, taps on both buttons are ignored
+    private let requests = ShapesRequest.companion.shared
+
     @IBAction func checkHello() {
-        self.statusTextView.text = "Checking connectivity..."
-        self.statusImageView.image = UIImage(named: "approov")
-        ApplicationApi().hello { (text) in
-            if (text == "success") {
-                self.statusTextView.text = "OK"
-                self.statusImageView.image = UIImage(named: "hello")
-                NSLog("Hello call success")
-            } else {
-                self.statusTextView.text = "Failure"
-                self.statusImageView.image = UIImage(named: "confused")
-                NSLog("Hello call failure")
-            }
-        }
+        requests.sayHello()
     }
-    
+
     @IBAction func checkShape() {
-        self.statusTextView.text = "Getting a shape..."
-        self.statusImageView.image = UIImage(named: "approov")
-        ApplicationApi().shapes { (text) in
-            switch text.lowercased() {
-            case "circle":
-                self.statusTextView.text = "Shapes call successful (circle)"
-                self.statusImageView.image = UIImage(named: "Circle")
-            case "rectangle":
-                self.statusTextView.text = "Shapes call successful (rectangle)"
-                self.statusImageView.image = UIImage(named: "Rectangle")
-            case "square":
-                self.statusTextView.text = "Shapes call successful (square)"
-                self.statusImageView.image = UIImage(named: "Square")
-            case "triangle":
-                self.statusTextView.text = "Shapes call successful (triangle)"
-                self.statusImageView.image = UIImage(named: "Triangle")
-            default:
-                self.statusTextView.text = "Shapes call failed \(text)"
-                self.statusImageView.image = UIImage(named: "confused")
-            }
-            NSLog(self.statusTextView.text!)
+        requests.getShape()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        requests.attach(r: self)
+    }
+}
+
+extension ViewController: ShapesRequestReceiver {
+    func showLoading(hello: Bool, path: String) {
+        statusTextView.text = "Calling \(path)…"
+        statusImageView.image = UIImage(named: "approov")
+    }
+
+    func showResult(path: String, outcome: Outcome, animate: Bool) {
+        statusTextView.text = outcome.title
+        switch outcome.graphic {
+        case .hello: statusImageView.image = UIImage(named: "hello")
+        case .circle: statusImageView.image = UIImage(named: "Circle")
+        case .square: statusImageView.image = UIImage(named: "Square")
+        case .rectangle: statusImageView.image = UIImage(named: "Rectangle")
+        case .triangle: statusImageView.image = UIImage(named: "Triangle")
+        default: statusImageView.image = UIImage(named: "confused")
         }
     }
 }

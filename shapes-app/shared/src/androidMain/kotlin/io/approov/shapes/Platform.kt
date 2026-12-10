@@ -17,4 +17,56 @@
 
 package io.approov.shapes
 
+import android.util.Log
+import javax.net.ssl.SSLPeerUnverifiedException
+
 internal actual val QUICKSTART_ID: String = "quickstart-kmm-ktor/android"
+
+internal actual fun logShapes(line: String) {
+    Log.i("Shapes", line)
+}
+
+/**
+ * Approov errors are matched by class name, so this file builds before the Approov service layer is added to
+ * the app. Ktor passes the service layer's exceptions through as they are.
+ */
+internal actual fun platformFailure(e: Throwable): Outcome? {
+    if (causes(e).any { it is SSLPeerUnverifiedException }) {
+        return Outcome.approovPinning(platformMessage(e))
+    }
+    val approov = causes(e).mapNotNull { t -> approovKind(t)?.let { it to t } }.minByOrNull { it.first.ordinal }
+        ?: return null
+    val t = approov.second
+    val message = platformMessage(t)
+    return when (approov.first) {
+        ApproovKind.REJECTION -> Outcome.approovRejection(message, call(t, "getARC"), call(t, "getRejectionReasons"))
+        ApproovKind.NETWORK -> Outcome.approovNetwork(message)
+        ApproovKind.OTHER -> Outcome.approovSetup(message)
+    }
+}
+
+internal actual fun platformMessage(e: Throwable): String = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+
+// The Approov service layer exceptions, most specific first
+private enum class ApproovKind { REJECTION, NETWORK, OTHER }
+
+private fun approovKind(t: Throwable): ApproovKind? {
+    var c: Class<*>? = t.javaClass
+    while (c != null) {
+        when (c.name) {
+            "io.approov.service.okhttp.ApproovRejectionException" -> return ApproovKind.REJECTION
+            "io.approov.service.okhttp.ApproovNetworkException" -> return ApproovKind.NETWORK
+            "io.approov.service.okhttp.ApproovException" -> return ApproovKind.OTHER
+        }
+        c = c.superclass
+    }
+    return null
+}
+
+private fun causes(e: Throwable): List<Throwable> = generateSequence(e) { it.cause }.take(8).toList()
+
+private fun call(t: Throwable, getter: String): String? = try {
+    (t.javaClass.getMethod(getter).invoke(t) as? String)?.takeIf { it.isNotBlank() }
+} catch (e: ReflectiveOperationException) {
+    null
+}

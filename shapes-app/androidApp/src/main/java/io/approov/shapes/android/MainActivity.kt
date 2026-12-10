@@ -24,13 +24,15 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Button
 import android.widget.ImageView
-import android.util.Log
-import io.approov.shapes.ApplicationApi
+import io.approov.shapes.Graphic
+import io.approov.shapes.Outcome
+import io.approov.shapes.ShapesRequest
 
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
-class MainActivity: AppCompatActivity() {
+class MainActivity: AppCompatActivity(), ShapesRequest.Receiver {
+    private val requests = ShapesRequest.shared
     private lateinit var activity: Activity
     private lateinit var statusView: View
     private lateinit var statusImageView: ImageView
@@ -56,57 +58,32 @@ class MainActivity: AppCompatActivity() {
         helloCheckButton = findViewById(R.id.btnConnectionCheck)
         shapesCheckButton = findViewById(R.id.btnShapesCheck)
 
-        // handle the hello connection check
-        helloCheckButton.setOnClickListener {
-            // initially hide status
-            activity.runOnUiThread { statusView.visibility = View.INVISIBLE }
-
-            // make a new Request and show the result
-            ApplicationApi().hello {
-                if (it == "success") {
-                    Log.d(TAG, "Hello call successful")
-                    statusImageView.setImageResource(R.drawable.hello)
-                    statusTextView.text = "Hello call successful"
-                } else {
-                    Log.d(TAG, "Hello call failed")
-                    statusImageView.setImageResource(R.drawable.confused)
-                    statusTextView.text = "Hello call failed"
-                }
-                statusView.visibility = View.VISIBLE
-            }
-        }
-
-        // handle getting shapes
-        shapesCheckButton.setOnClickListener {
-            // initially hide status
-            activity.runOnUiThread { statusView.visibility = View.INVISIBLE }
-
-            // make a new Request and show the result
-            ApplicationApi().shapes {
-                var imgId = R.drawable.confused
-                var text = it
-                if (it.equals("square", ignoreCase = true)) {
-                    imgId = R.drawable.square
-                    text = "Shapes call successful (square)"
-                } else if (it.equals("circle", ignoreCase = true)) {
-                    imgId = R.drawable.circle
-                    text = "Shapes call successful (circle)"
-                } else if (it.equals("rectangle", ignoreCase = true)) {
-                    imgId = R.drawable.rectangle
-                    text = "Shapes call successful (rectangle)"
-                } else if (it.equals("triangle", ignoreCase = true)) {
-                    imgId = R.drawable.triangle
-                    text = "Shapes call successful (triangle)"
-                }
-                Log.d(TAG, text)
-                statusImageView.setImageResource(imgId)
-                statusTextView.text = text
-                statusView.visibility = View.VISIBLE
-            }
-        }
+        // the one request in flight, kept outside the activity; while it runs, taps on both buttons are ignored
+        helloCheckButton.setOnClickListener { requests.sayHello() }
+        shapesCheckButton.setOnClickListener { requests.getShape() }
+        requests.attach(this)
     }
 
-    companion object {
-        private val TAG = MainActivity::class.java.simpleName
+    override fun showLoading(hello: Boolean, path: String) {
+        statusView.visibility = View.INVISIBLE
     }
+
+    override fun showResult(path: String, outcome: Outcome, animate: Boolean) {
+        statusImageView.setImageResource(when (outcome.graphic) {
+            Graphic.HELLO -> R.drawable.hello
+            Graphic.CIRCLE -> R.drawable.circle
+            Graphic.SQUARE -> R.drawable.square
+            Graphic.RECTANGLE -> R.drawable.rectangle
+            Graphic.TRIANGLE -> R.drawable.triangle
+            else -> R.drawable.confused
+        })
+        statusTextView.text = outcome.title
+        statusView.visibility = View.VISIBLE
+    }
+
+    override fun onDestroy() {
+        requests.detach(this)
+        super.onDestroy()
+    }
+
 }
