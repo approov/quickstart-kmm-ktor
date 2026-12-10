@@ -17,33 +17,23 @@
 
 package io.approov.shapes.android
 
-import androidx.appcompat.app.AppCompatActivity
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import android.widget.Button
-import android.widget.ImageView
-import io.approov.shapes.Graphic
 import io.approov.shapes.Outcome
 import io.approov.shapes.ShapesRequest
 
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
-class MainActivity: AppCompatActivity(), ShapesRequest.Receiver {
+class MainActivity: Activity(), ShapesRequest.Receiver {
+    private lateinit var screen: ShapesScreen
+
+    // the one request in flight, kept outside the activity; while it runs, taps on both buttons are ignored
     private val requests = ShapesRequest.shared
-    private lateinit var activity: Activity
-    private lateinit var statusView: View
-    private lateinit var statusImageView: ImageView
-    private lateinit var statusTextView: TextView
-    private lateinit var helloCheckButton: Button
-    private lateinit var shapesCheckButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        activity = this
 
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
         //ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>")
@@ -51,34 +41,25 @@ class MainActivity: AppCompatActivity(), ShapesRequest.Receiver {
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
         //ApproovService.addSubstitutionHeader("Api-Key", null)
 
-        // find controls
-        statusView = findViewById(R.id.viewStatus)
-        statusImageView = findViewById<View>(R.id.imgStatus) as ImageView
-        statusTextView = findViewById(R.id.txtStatus)
-        helloCheckButton = findViewById(R.id.btnConnectionCheck)
-        shapesCheckButton = findViewById(R.id.btnShapesCheck)
+        // phones are portrait only; tablets turn freely
+        if (resources.configuration.smallestScreenWidthDp < 600) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        setContentView(R.layout.activity_main)
+        screen = ShapesScreen(this, onHello = { requests.sayHello() }, onShape = { requests.getShape() })
+        showProtection()
 
-        // the one request in flight, kept outside the activity; while it runs, taps on both buttons are ignored
-        helloCheckButton.setOnClickListener { requests.sayHello() }
-        shapesCheckButton.setOnClickListener { requests.getShape() }
+        // shows the last result, and the request in flight, after a rotation or a switch to dark mode
         requests.attach(this)
     }
 
     override fun showLoading(hello: Boolean, path: String) {
-        statusView.visibility = View.INVISIBLE
+        screen.showLoading(hello, path)
     }
 
     override fun showResult(path: String, outcome: Outcome, animate: Boolean) {
-        statusImageView.setImageResource(when (outcome.graphic) {
-            Graphic.HELLO -> R.drawable.hello
-            Graphic.CIRCLE -> R.drawable.circle
-            Graphic.SQUARE -> R.drawable.square
-            Graphic.RECTANGLE -> R.drawable.rectangle
-            Graphic.TRIANGLE -> R.drawable.triangle
-            else -> R.drawable.confused
-        })
-        statusTextView.text = outcome.title
-        statusView.visibility = View.VISIBLE
+        screen.showOutcome(outcome, animate)
+        showProtection()
     }
 
     override fun onDestroy() {
@@ -86,4 +67,8 @@ class MainActivity: AppCompatActivity(), ShapesRequest.Receiver {
         super.onDestroy()
     }
 
+    // The protection meter follows the path of SHAPES_URL in the shared ApplicationApi.kt
+    private fun showProtection() {
+        screen.showProtection(requests.shapesPath, requests.protection)
+    }
 }

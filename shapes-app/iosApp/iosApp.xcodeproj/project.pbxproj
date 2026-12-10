@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4F0F111000B5D4B0661DBA91 /* ShapesResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7042C47DE319BC88F0AAE091 /* ShapesResult.swift */; };
+		4CA6FE0E05E124974B6645F3 /* ShapesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E82C2795B8635DEC7F30C6 /* ShapesView.swift */; };
+		8898A5A530411E5192FB37D3 /* ResultCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69476D480A3BA4E851E74AB1 /* ResultCardView.swift */; };
+		BCCD338ADD8AD165240A5D8E /* ProtectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E96C58A28AE457719F830E /* ProtectionView.swift */; };
+		85594D3E5C1C215DC7093977 /* ShapeStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464918C5E3B844E67BA53008 /* ShapeStageView.swift */; };
+		9DDC078DC49545318C2F2BAC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19880903CEC7A684B36E5556 /* Theme.swift */; };
 		058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
@@ -29,6 +35,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7042C47DE319BC88F0AAE091 /* ShapesResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapesResult.swift; sourceTree = "<group>"; };
+		08E82C2795B8635DEC7F30C6 /* ShapesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapesView.swift; sourceTree = "<group>"; };
+		69476D480A3BA4E851E74AB1 /* ResultCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultCardView.swift; sourceTree = "<group>"; };
+		F1E96C58A28AE457719F830E /* ProtectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectionView.swift; sourceTree = "<group>"; };
+		464918C5E3B844E67BA53008 /* ShapeStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeStageView.swift; sourceTree = "<group>"; };
+		19880903CEC7A684B36E5556 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		058557BA273AAA24004C7B11 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		7555FF7B242A565900829871 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -85,6 +97,12 @@
 		7555FF7D242A565900829871 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
+				7042C47DE319BC88F0AAE091 /* ShapesResult.swift */,
+				08E82C2795B8635DEC7F30C6 /* ShapesView.swift */,
+				69476D480A3BA4E851E74AB1 /* ResultCardView.swift */,
+				F1E96C58A28AE457719F830E /* ProtectionView.swift */,
+				464918C5E3B844E67BA53008 /* ShapeStageView.swift */,
+				19880903CEC7A684B36E5556 /* Theme.swift */,
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				E1BED7AD2A0428D70010070A /* AppDelegate.swift */,
 				E1BED7AE2A0428D70010070A /* LaunchScreen.storyboard */,
@@ -190,6 +208,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4F0F111000B5D4B0661DBA91 /* ShapesResult.swift in Sources */,
+				4CA6FE0E05E124974B6645F3 /* ShapesView.swift in Sources */,
+				8898A5A530411E5192FB37D3 /* ResultCardView.swift in Sources */,
+				BCCD338ADD8AD165240A5D8E /* ProtectionView.swift in Sources */,
+				85594D3E5C1C215DC7093977 /* ShapeStageView.swift in Sources */,
+				9DDC078DC49545318C2F2BAC /* Theme.swift in Sources */,
 				E1BED7B12A0428D70010070A /* AppDelegate.swift in Sources */,
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
 			);
