@@ -39,6 +39,9 @@ class ApplicationApi : ShapesApi {
     //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
     //private val SHAPES_URL = "https://shapes.approov.io/v3/shapes/"
 
+    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION WITH INSTALLATION MESSAGE SIGNING
+    //private val SHAPES_URL = "https://shapes.approov.io/v5/shapes/"
+
     //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
     private val SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm"
 

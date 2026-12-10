@@ -37,6 +37,11 @@ class ViewController: UIViewController {
         //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
         //ApproovService.addSubstitutionHeader("Api-Key", requiredPrefix: nil)
 
+        //*** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING
+        //ApproovService.setServiceMutator(
+        //    ApproovDefaultMessageSigning().setDefaultFactory(
+        //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()))
+
         // Set up the screen (see ShapesView.swift)
         shapesView.configure(subtitle: "Kotlin Multiplatform · Ktor")
         shapesView.helloButton.addTarget(self, action: #selector(checkHello), for: .touchUpInside)

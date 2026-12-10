@@ -26,6 +26,9 @@ import io.approov.shapes.ShapesRequest
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
+// *** UNCOMMENT THE LINE BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+//import io.approov.service.okhttp.ApproovDefaultMessageSigning
+
 class MainActivity: Activity(), ShapesRequest.Receiver {
     private lateinit var screen: ShapesScreen
 
@@ -40,6 +43,13 @@ class MainActivity: Activity(), ShapesRequest.Receiver {
 
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
         //ApproovService.addSubstitutionHeader("Api-Key", null)
+
+        // *** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+        //ApproovService.setServiceMutator(
+        //    ApproovDefaultMessageSigning().setDefaultFactory(
+        //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()
+        //    )
+        //)
 
         // phones are portrait only; tablets turn freely
         if (resources.configuration.smallestScreenWidthDp < 600) {
