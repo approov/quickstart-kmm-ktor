@@ -17,31 +17,26 @@
 
 package io.approov.shapes.android
 
-import androidx.appcompat.app.AppCompatActivity
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import android.widget.Button
-import android.widget.ImageView
-import android.util.Log
-import io.approov.shapes.ApplicationApi
+import io.approov.shapes.Outcome
+import io.approov.shapes.ShapesRequest
 
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
-class MainActivity: AppCompatActivity() {
-    private lateinit var activity: Activity
-    private lateinit var statusView: View
-    private lateinit var statusImageView: ImageView
-    private lateinit var statusTextView: TextView
-    private lateinit var helloCheckButton: Button
-    private lateinit var shapesCheckButton: Button
+// *** UNCOMMENT THE LINE BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+//import io.approov.service.okhttp.ApproovDefaultMessageSigning
+
+class MainActivity: Activity(), ShapesRequest.Receiver {
+    private lateinit var screen: ShapesScreen
+
+    // the one request in flight, kept outside the activity; while it runs, taps on both buttons are ignored
+    private val requests = ShapesRequest.shared
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        activity = this
 
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
         //ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>")
@@ -49,64 +44,41 @@ class MainActivity: AppCompatActivity() {
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
         //ApproovService.addSubstitutionHeader("Api-Key", null)
 
-        // find controls
-        statusView = findViewById(R.id.viewStatus)
-        statusImageView = findViewById<View>(R.id.imgStatus) as ImageView
-        statusTextView = findViewById(R.id.txtStatus)
-        helloCheckButton = findViewById(R.id.btnConnectionCheck)
-        shapesCheckButton = findViewById(R.id.btnShapesCheck)
+        // *** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+        //ApproovService.setServiceMutator(
+        //    ApproovDefaultMessageSigning().setDefaultFactory(
+        //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()
+        //    )
+        //)
 
-        // handle the hello connection check
-        helloCheckButton.setOnClickListener {
-            // initially hide status
-            activity.runOnUiThread { statusView.visibility = View.INVISIBLE }
-
-            // make a new Request and show the result
-            ApplicationApi().hello {
-                if (it == "success") {
-                    Log.d(TAG, "Hello call successful")
-                    statusImageView.setImageResource(R.drawable.hello)
-                    statusTextView.text = "Hello call successful"
-                } else {
-                    Log.d(TAG, "Hello call failed")
-                    statusImageView.setImageResource(R.drawable.confused)
-                    statusTextView.text = "Hello call failed"
-                }
-                statusView.visibility = View.VISIBLE
-            }
+        // phones are portrait only; tablets turn freely
+        if (resources.configuration.smallestScreenWidthDp < 600) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        setContentView(R.layout.activity_main)
+        screen = ShapesScreen(this, onHello = { requests.sayHello() }, onShape = { requests.getShape() })
+        showProtection()
 
-        // handle getting shapes
-        shapesCheckButton.setOnClickListener {
-            // initially hide status
-            activity.runOnUiThread { statusView.visibility = View.INVISIBLE }
-
-            // make a new Request and show the result
-            ApplicationApi().shapes {
-                var imgId = R.drawable.confused
-                var text = it
-                if (it.equals("square", ignoreCase = true)) {
-                    imgId = R.drawable.square
-                    text = "Shapes call successful (square)"
-                } else if (it.equals("circle", ignoreCase = true)) {
-                    imgId = R.drawable.circle
-                    text = "Shapes call successful (circle)"
-                } else if (it.equals("rectangle", ignoreCase = true)) {
-                    imgId = R.drawable.rectangle
-                    text = "Shapes call successful (rectangle)"
-                } else if (it.equals("triangle", ignoreCase = true)) {
-                    imgId = R.drawable.triangle
-                    text = "Shapes call successful (triangle)"
-                }
-                Log.d(TAG, text)
-                statusImageView.setImageResource(imgId)
-                statusTextView.text = text
-                statusView.visibility = View.VISIBLE
-            }
-        }
+        // shows the last result, and the request in flight, after a rotation or a switch to dark mode
+        requests.attach(this)
     }
 
-    companion object {
-        private val TAG = MainActivity::class.java.simpleName
+    override fun showLoading(hello: Boolean, path: String) {
+        screen.showLoading(hello, path)
+    }
+
+    override fun showResult(path: String, outcome: Outcome, animate: Boolean) {
+        screen.showOutcome(outcome, animate)
+        showProtection()
+    }
+
+    override fun onDestroy() {
+        requests.detach(this)
+        super.onDestroy()
+    }
+
+    // The protection meter follows the path of SHAPES_URL in the shared ApplicationApi.kt
+    private fun showProtection() {
+        screen.showProtection(requests.shapesPath, requests.protection)
     }
 }

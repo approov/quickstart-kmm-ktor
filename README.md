@@ -6,7 +6,7 @@ This page provides all the steps for integrating Approov into your app. Addition
 
 To follow this guide you should have received an onboarding email for a trial or paid Approov account.
 
-Note that the minimum OS requirement for iOS is 12 and for Android the minimum SDK version is 21 (Android 5.0).
+The Approov service layers need iOS 12 or later, and Android 6.0 (API level 23) or later. The Shapes example app targets iOS 15, the oldest version that Xcode 27 builds for.
 
 ## ADDING THE APPROOV PACKAGE
 
@@ -19,7 +19,7 @@ Add the approov service dependency in the `shared/build.gradle.kts` to allow it 
 val androidMain by getting {
       dependencies {
           ...
-          implementation("io.approov:service.okhttp:3.5.8")
+          implementation("io.approov:service.okhttp:3.7.2")
       }
 }
 ```
@@ -29,7 +29,7 @@ You must also add the dependency in `androidMain/build.gradle.kts`:
 ```
 dependencies {
   ...
-  implementation("io.approov:service.okhttp:3.5.8")
+  implementation("io.approov:service.okhttp:3.7.2")
 }
 ```
 
@@ -40,10 +40,21 @@ The Approov integration is available via [`CocoaPods`](https://cocoapods.org/). 
 ```
 target 'iosApp' do
     use_frameworks!
-    platform :ios, '12.0'
-    pod 'approov-service-nsurlsession', '3.5.3'
+    platform :ios, '15.0'
+    pod 'approov-service-nsurlsession', :git => 'https://github.com/approov/approov-service-nsurlsession.git', :tag => '3.7.0'
+    pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
 end
 ```
+
+The pods come from GitHub: the CocoaPods trunk does not have version 3.7.0 of either pod. Xcode 27 builds only for iOS 15 and later, so the `post_install` step raises the pods to iOS 15.
 
 This includes an open source Approov specialized version of `NSURLSession` and also the closed source [Approov SDK](https://github.com/approov/approov-ios-sdk).
 
@@ -74,7 +85,6 @@ The you must modify this to use an `HttpClient` that is constructed in the platf
 interface CustomHttpClient {
     fun getClient(): HttpClient
 }
-@SharedImmutable
 internal expect val ApplicationHttpClient: CustomHttpClient
 ```
 

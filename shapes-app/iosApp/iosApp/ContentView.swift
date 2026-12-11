@@ -15,17 +15,15 @@
 // ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH
 // THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-import SwiftUI
-import shared
-
 import UIKit
+import shared
 
 //*** UNCOMMENT THE LINE BELOW TO USE APPROOV
 //import approov_service_nsurlsession
 
 class ViewController: UIViewController {
-    @IBOutlet weak var statusImageView: UIImageView!
-    @IBOutlet weak var statusTextView: UILabel!
+    // the one request in flight, shared with the Kotlin code; while it runs, taps on both buttons are ignored
+    private let requests = ShapesRequest.companion.shared
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -38,46 +36,44 @@ class ViewController: UIViewController {
         
         //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
         //ApproovService.addSubstitutionHeader("Api-Key", requiredPrefix: nil)
+
+        //*** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING
+        //ApproovService.setServiceMutator(
+        //    ApproovDefaultMessageSigning().setDefaultFactory(
+        //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()))
+
+        // Set up the screen (see ShapesView.swift)
+        shapesView.configure(subtitle: "Kotlin Multiplatform · Ktor")
+        shapesView.helloButton.addTarget(self, action: #selector(checkHello), for: .touchUpInside)
+        shapesView.shapeButton.addTarget(self, action: #selector(checkShape), for: .touchUpInside)
+        showProtection()
+        requests.attach(r: self)
     }
 
-    @IBAction func checkHello() {
-        self.statusTextView.text = "Checking connectivity..."
-        self.statusImageView.image = UIImage(named: "approov")
-        ApplicationApi().hello { (text) in
-            if (text == "success") {
-                self.statusTextView.text = "OK"
-                self.statusImageView.image = UIImage(named: "hello")
-                NSLog("Hello call success")
-            } else {
-                self.statusTextView.text = "Failure"
-                self.statusImageView.image = UIImage(named: "confused")
-                NSLog("Hello call failure")
-            }
-        }
+    // The screen, from Main.storyboard
+    var shapesView: ShapesView { return view as! ShapesView }
+
+    @objc func checkHello() {
+        requests.sayHello()
     }
-    
-    @IBAction func checkShape() {
-        self.statusTextView.text = "Getting a shape..."
-        self.statusImageView.image = UIImage(named: "approov")
-        ApplicationApi().shapes { (text) in
-            switch text.lowercased() {
-            case "circle":
-                self.statusTextView.text = "Shapes call successful (circle)"
-                self.statusImageView.image = UIImage(named: "Circle")
-            case "rectangle":
-                self.statusTextView.text = "Shapes call successful (rectangle)"
-                self.statusImageView.image = UIImage(named: "Rectangle")
-            case "square":
-                self.statusTextView.text = "Shapes call successful (square)"
-                self.statusImageView.image = UIImage(named: "Square")
-            case "triangle":
-                self.statusTextView.text = "Shapes call successful (triangle)"
-                self.statusImageView.image = UIImage(named: "Triangle")
-            default:
-                self.statusTextView.text = "Shapes call failed \(text)"
-                self.statusImageView.image = UIImage(named: "confused")
-            }
-            NSLog(self.statusTextView.text!)
-        }
+
+    @objc func checkShape() {
+        requests.getShape()
+    }
+
+    // The protection meter follows the path of SHAPES_URL in the shared ApplicationApi.kt
+    private func showProtection() {
+        shapesView.showProtection(path: requests.shapesPath, protection: requests.protection)
+    }
+}
+
+extension ViewController: ShapesRequestReceiver {
+    func showLoading(hello: Bool, path: String) {
+        shapesView.showLoading(path: path, from: hello ? shapesView.helloButton : shapesView.shapeButton)
+    }
+
+    func showResult(path: String, outcome: Outcome, animate: Bool) {
+        shapesView.show(ShapesResult(outcome), animate: animate)
+        showProtection()
     }
 }

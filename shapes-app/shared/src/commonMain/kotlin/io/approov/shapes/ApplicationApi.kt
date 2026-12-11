@@ -18,28 +18,20 @@
 package io.approov.shapes
 
 import io.ktor.client.*
+import io.ktor.client.plugins.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import kotlinx.coroutines.*
-import kotlin.native.concurrent.SharedImmutable
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
 
-@SharedImmutable
 internal expect val ApplicationDispatcher: CoroutineDispatcher
 
 interface CustomHttpClient {
     fun getClient(): HttpClient
 }
-@SharedImmutable
 internal expect val ApplicationHttpClient: CustomHttpClient
 
-@Serializable
-data class ShapeResponse(val shape: String?)
-
-class ApplicationApi {
-    private val HELLO_URL = "https://shapes.approov.io/v1/hello/"
+class ApplicationApi : ShapesApi {
+    private val HELLO_URL = "https://shapes.approov.io/hello"
 
     //*** COMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
     private val SHAPES_URL = "https://shapes.approov.io/v1/shapes/"
@@ -47,58 +39,45 @@ class ApplicationApi {
     //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
     //private val SHAPES_URL = "https://shapes.approov.io/v3/shapes/"
 
+    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION WITH INSTALLATION MESSAGE SIGNING
+    //private val SHAPES_URL = "https://shapes.approov.io/v5/shapes/"
+
     //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
     private val SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm"
 
-    //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
+    //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
     //private val SHAPES_API_KEY = "shapes_api_key_placeholder"
 
-    private val client = ApplicationHttpClient.getClient()
+    private val client by lazy { ApplicationHttpClient.getClient() }
 
-    fun hello(callback: (String) -> Unit) {
-        GlobalScope.launch(ApplicationDispatcher) {
-            try {
-                val response: HttpResponse = client.get {
-                    url(HELLO_URL)
-                }
-                if (response.status.value in 200..299) {
-                    callback("success")
-                } else {
-                    callback("failure")
-                }
-            }
-            catch (e: Exception) {
-                callback("exception: $e")
+    override val helloPath: String get() = Outcome.pathOf(HELLO_URL)
+    override val shapesPath: String get() = Outcome.pathOf(SHAPES_URL)
+
+    override suspend fun hello(): ShapesResponse = get(HELLO_URL)
+
+    override suspend fun shape(): ShapesResponse = get(SHAPES_URL)
+
+    // Sends the API key and the quickstart header, and reads the body whatever the status
+    private suspend fun get(url: String): ShapesResponse {
+        val response: HttpResponse = withTimeouts(client).get {
+            url(url)
+            headers {
+                set("Api-Key", SHAPES_API_KEY)
+                set("X-Approov-Quickstart", QUICKSTART_ID)
             }
         }
+        return ShapesResponse(response.status.value, response.bodyAsText(), response.headers["X-Request-ID"])
     }
+}
 
-    fun shapes(callback: (String) -> Unit) {
-        GlobalScope.launch(ApplicationDispatcher) {
-            try {
-                val response: HttpResponse = client.get {
-                    url(SHAPES_URL)
-                    headers {
-                        set("Api-Key", SHAPES_API_KEY)
-                    }
-                }
-                if (response.status.value in 200..299) {
-                    val shapeResponse = Json {
-                        ignoreUnknownKeys = true
-                    }.decodeFromString<ShapeResponse>(response.bodyAsText())
-                    val shape: String? = shapeResponse.shape
-                    if (shape != null) {
-                        callback(shape)
-                    } else {
-                        callback("unknown")
-                    }
-                } else {
-                    callback("failure")
-                }
-            }
-            catch (e: Exception) {
-                callback("exception: $e")
-            }
-        }
+/**
+ * Returns [client] with 15 second connect and socket timeouts. Without them OkHttp gives up after 10 seconds.
+ * The client shares the engine of [client], so the Approov client still adds the token and pins the connection.
+ * ShapesRequest times the whole request.
+ */
+internal fun withTimeouts(client: HttpClient): HttpClient = client.config {
+    install(HttpTimeout) {
+        connectTimeoutMillis = Outcome.TIMEOUT_SECONDS * 1000
+        socketTimeoutMillis = Outcome.TIMEOUT_SECONDS * 1000
     }
 }
