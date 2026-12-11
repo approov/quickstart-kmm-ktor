@@ -18,8 +18,9 @@
 import UIKit
 import shared
 
-// *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
-//import approov_service_nsurlsession
+// *** STEP 4: UNCOMMENT THE LINES BELOW TO ADD APPROOV ***
+//import ApproovNSURLSessionObjC
+//import ApproovNSURLSession
 
 class ViewController: UIViewController {
     // the one request in flight, shared with the Kotlin code; while it runs, taps on both buttons are ignored
