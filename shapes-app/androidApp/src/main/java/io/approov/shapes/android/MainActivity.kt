@@ -23,10 +23,10 @@ import android.os.Bundle
 import io.approov.shapes.Outcome
 import io.approov.shapes.ShapesRequest
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+// *** STEP 8: UNCOMMENT THE LINE BELOW TO SIGN EACH REQUEST ***
 //import io.approov.service.okhttp.ApproovDefaultMessageSigning
 
 class MainActivity: Activity(), ShapesRequest.Receiver {
@@ -38,18 +38,18 @@ class MainActivity: Activity(), ShapesRequest.Receiver {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+        // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
         //ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>")
 
-        // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
-        //ApproovService.addSubstitutionHeader("Api-Key", null)
-
-        // *** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING ***
+        // *** STEP 8: UNCOMMENT THE LINES BELOW TO SIGN EACH REQUEST ***
         //ApproovService.setServiceMutator(
         //    ApproovDefaultMessageSigning().setDefaultFactory(
         //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()
         //    )
         //)
+
+        // *** STEP 9: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+        //ApproovService.addSubstitutionHeader("Api-Key", null)
 
         // phones are portrait only; tablets turn freely
         if (resources.configuration.smallestScreenWidthDp < 600) {

@@ -18,7 +18,7 @@
 import UIKit
 import shared
 
-//*** UNCOMMENT THE LINE BELOW TO USE APPROOV
+// *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 //import approov_service_nsurlsession
 
 class ViewController: UIViewController {
@@ -28,19 +28,21 @@ class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        //*** UNCOMMENT THE LINES BELOW TO USE APPROOV
-        /*ApproovService.initialize("<enter-your-config-string-here>", error: nil)
-        let delegate = IOSHttpClient.companion.getDelegate()
-        let session = ApproovNSURLSession.init(configuration: .default, delegate: delegate, delegateQueue: OperationQueue.current)
-        IOSHttpClient.companion.setSession(pNSURLSession: session!)*/
-        
-        //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
-        //ApproovService.addSubstitutionHeader("Api-Key", requiredPrefix: nil)
+        // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
+        //ApproovService.initialize("<enter-your-config-string-here>", error: nil)
 
-        //*** UNCOMMENT THE LINES BELOW FOR APPROOV USING INSTALLATION MESSAGE SIGNING
+        // *** STEP 6: UNCOMMENT THE LINES BELOW TO SEND REQUESTS THROUGH APPROOV ***
+        //let delegate = IOSHttpClient.companion.getDelegate()
+        //let session = ApproovNSURLSession(configuration: .default, delegate: delegate, delegateQueue: OperationQueue.current)
+        //IOSHttpClient.companion.setSession(pNSURLSession: session!)
+
+        // *** STEP 8: UNCOMMENT THE LINES BELOW TO SIGN EACH REQUEST ***
         //ApproovService.setServiceMutator(
         //    ApproovDefaultMessageSigning().setDefaultFactory(
         //        ApproovDefaultMessageSigning.generateDefaultSignatureParametersFactory()))
+
+        // *** STEP 9: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+        //ApproovService.addSubstitutionHeader("Api-Key", requiredPrefix: nil)
 
         // Set up the screen (see ShapesView.swift)
         shapesView.configure(subtitle: "Kotlin Multiplatform · Ktor")

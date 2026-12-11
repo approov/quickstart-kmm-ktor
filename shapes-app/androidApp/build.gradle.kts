@@ -42,6 +42,6 @@ dependencies {
     implementation(project(":shared"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
-    // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+    // *** STEP 2: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
     //implementation("io.approov:service.okhttp:3.7.2")
 }

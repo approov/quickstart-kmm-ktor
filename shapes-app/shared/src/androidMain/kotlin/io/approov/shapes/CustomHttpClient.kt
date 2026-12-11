@@ -20,7 +20,7 @@ package io.approov.shapes
 import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND REQUESTS THROUGH APPROOV ***
 //import io.approov.service.okhttp.ApproovService
 
 internal actual val ApplicationHttpClient: CustomHttpClient = AndroidHttpClient()
@@ -29,7 +29,7 @@ class AndroidHttpClient: CustomHttpClient  {
     override fun getClient(): HttpClient {
         return HttpClient(OkHttp) {
             engine {
-                // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+                // *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND REQUESTS THROUGH APPROOV ***
                 //preconfigured = ApproovService.getOkHttpClient()
             }
         }
