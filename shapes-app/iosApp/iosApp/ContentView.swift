@@ -31,6 +31,11 @@ class ViewController: UIViewController {
         // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
         //ApproovService.initialize("<enter-your-config-string-here>", error: nil)
 
+        // *** STEP 5: UNCOMMENT THE LINE BELOW AND ADD YOUR DEV KEY ***
+        #if DEBUG
+        //ApproovService.setDevKey("<enter-your-dev-key-here>")
+        #endif
+
         // *** STEP 6: UNCOMMENT THE LINES BELOW TO SEND REQUESTS THROUGH APPROOV ***
         //let delegate = IOSHttpClient.companion.getDelegate()
         //let session = ApproovNSURLSession(configuration: .default, delegate: delegate, delegateQueue: OperationQueue.current)

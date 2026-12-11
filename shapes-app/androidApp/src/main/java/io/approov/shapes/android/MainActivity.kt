@@ -41,6 +41,11 @@ class MainActivity: Activity(), ShapesRequest.Receiver {
         // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
         //ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>")
 
+        // *** STEP 5: UNCOMMENT THE LINES BELOW AND ADD YOUR DEV KEY ***
+        //if (BuildConfig.DEBUG) {
+        //    ApproovService.setDevKey("<enter-your-dev-key-here>")
+        //}
+
         // *** STEP 8: UNCOMMENT THE LINES BELOW TO SIGN EACH REQUEST ***
         //ApproovService.setServiceMutator(
         //    ApproovDefaultMessageSigning().setDefaultFactory(
