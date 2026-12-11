@@ -67,7 +67,7 @@ data class Outcome(
         private const val HINT_NO_RESPONSE = "Check that the device is online and the URL is https://shapes.approov.io. A proxy can also cause this."
         private const val HINT_APPROOV_NETWORK = "Check that the device is online, then try again."
         private const val HINT_PINNING = "A proxy such as Charles or mitmproxy is intercepting the traffic, or the API's certificate changed. Turn the proxy off and try again."
-        private const val HINT_SETUP = "Check the Approov setup steps in this quickstart's README: the config string, and that the SDK starts before the first request."
+        private const val HINT_SETUP = "Check step 4 of the tutorial: the config string, and that Approov is initialized before the first request."
 
         /** The path of a URL without a trailing slash, for example "/v3/shapes". */
         fun pathOf(url: String): String {
