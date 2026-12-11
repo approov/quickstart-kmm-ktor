@@ -33,20 +33,11 @@ internal expect val ApplicationHttpClient: CustomHttpClient
 class ApplicationApi : ShapesApi {
     private val HELLO_URL = "https://shapes.approov.io/hello"
 
-    //*** COMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
+    // STEP 7: change v1 to v3. STEP 8: change v3 to v5. STEP 9: change back to v1.
     private val SHAPES_URL = "https://shapes.approov.io/v1/shapes/"
 
-    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION
-    //private val SHAPES_URL = "https://shapes.approov.io/v3/shapes/"
-
-    //*** UNCOMMENT THE LINE BELOW TO USE APPROOV API PROTECTION WITH INSTALLATION MESSAGE SIGNING
-    //private val SHAPES_URL = "https://shapes.approov.io/v5/shapes/"
-
-    //*** COMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
+    // STEP 9: replace the API key with shapes_api_key_placeholder
     private val SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm"
-
-    //*** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION
-    //private val SHAPES_API_KEY = "shapes_api_key_placeholder"
 
     private val client by lazy { ApplicationHttpClient.getClient() }
 

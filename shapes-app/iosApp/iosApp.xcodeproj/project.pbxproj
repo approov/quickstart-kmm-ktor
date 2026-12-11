@@ -202,7 +202,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew -S :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "cd \"$SRCROOT/..\"\n# Gradle 8.13 does not run on JDK 24 or later. Xcode does not set JAVA_HOME, so use JDK 21 or 17 if one is installed.\nif [ -z \"$JAVA_HOME\" ]; then\n  export JAVA_HOME=$(/usr/libexec/java_home -V 2>&1 | awk '$1 ~ /^(21|17)([.]|$)/ { print $NF; exit }')\nfi\n./gradlew -S :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

@@ -37,7 +37,7 @@ kotlin {
         androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
 
-            // UNCOMMENT TO USE APPROOV
+            // *** STEP 2: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
             //implementation("io.approov:service.okhttp:3.7.2")
         }
         iosMain.dependencies {

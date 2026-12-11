@@ -19,27 +19,27 @@ package io.approov.shapes
 
 import io.ktor.client.*
 import io.ktor.client.engine.darwin.Darwin
-
-// UNCOMMENT THE LINES BELOW FOR APPROOV
-//import io.ktor.client.engine.darwin.KtorNSURLSessionDelegate
-//import platform.Foundation.NSURLSession
-//import platform.Foundation.NSURLSessionDelegateProtocol
+import io.ktor.client.engine.darwin.KtorNSURLSessionDelegate
+import platform.Foundation.NSURLSession
+import platform.Foundation.NSURLSessionDelegateProtocol
 
 internal actual val ApplicationHttpClient: CustomHttpClient = IOSHttpClient()
 
+/**
+ * The Ktor client for iOS. It uses the session that the iOS app sets with setSession, if any, so the
+ * app can send the shared code's requests through Approov. Without a session it uses Ktor's own.
+ */
 class IOSHttpClient: CustomHttpClient  {
     override fun getClient(): HttpClient {
         return HttpClient(Darwin) {
             engine {
-                // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV ***
-                //if ((session != null) && (delegate != null))
-                //    usePreconfiguredSession(session!!, delegate!!)
+                if ((session != null) && (delegate != null))
+                    usePreconfiguredSession(session!!, delegate!!)
             }
         }
     }
 
-    // *** UNCOMMENT THE COMPANION OBJECT BELOW FOR APPROOV ***
-    /*companion object {
+    companion object {
         var session: NSURLSession? = null
         var delegate: KtorNSURLSessionDelegate? = null
 
@@ -52,5 +52,5 @@ class IOSHttpClient: CustomHttpClient  {
                 delegate = KtorNSURLSessionDelegate()
             return delegate!!
         }
-    }*/
+    }
 }

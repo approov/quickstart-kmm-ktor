@@ -24,6 +24,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    buildFeatures {
+        // BuildConfig.DEBUG keeps the tutorial's dev key out of release builds
+        buildConfig = true
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
@@ -42,6 +46,6 @@ dependencies {
     implementation(project(":shared"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
-    // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+    // *** STEP 2: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
     //implementation("io.approov:service.okhttp:3.7.2")
 }
